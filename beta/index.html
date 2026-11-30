@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>양지누림 연차 관리 시스템 (v6.50.0-beta1)</title>
+    <title>양지누림 연차 관리 시스템 (v6.50.0-beta2)</title>
     <!-- [v6.50.0-beta1] 앱 설치(PWA) — manifest.webmanifest · sw.js · icons 폴더가 index.html 과 같은 위치에 있어야 합니다 -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#EA580C">
@@ -58,6 +58,81 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
         .avoid-break { page-break-inside: avoid !important; }
+        /* ---- [v6.50.0-beta1] 아이폰 '홈 화면에 추가' 움직이는 안내 (CSS 애니메이션 · 14초 반복) ---- */
+        .yg26 { --d: 14s; }
+        .yg26-phone { position: relative; width: 180px; height: 340px; border-radius: 26px; background: #0f172a; padding: 6px; box-shadow: 0 10px 30px rgba(15,23,42,.25); flex-shrink: 0; }
+        .yg26-screen { position: relative; width: 168px; height: 328px; border-radius: 21px; overflow: hidden; background: #F1F5F9; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+        .yg26-screen * { box-sizing: border-box; }
+        .yg26-page { position: absolute; inset: 0; padding: 22px 12px 0; }
+        .yg26-card { background: #fff; border-radius: 12px; padding: 12px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.06); text-align: center; }
+        .yg26-input { height: 18px; border: 1px solid #E2E8F0; border-radius: 6px; margin-top: 6px; }
+        .yg26-btn { height: 20px; border-radius: 6px; background: #2563eb; margin-top: 8px; }
+        .yg26-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 8px 6px; }
+        .yg26-round { width: 26px; height: 26px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #334155; flex-shrink: 0; }
+        .yg26-addr { flex: 1; height: 26px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.15); font-size: 8.5px; color: #475569; display: flex; align-items: center; justify-content: center; }
+        .yg26-dots { animation: yg26Dots var(--d) infinite; }
+        .yg26-menu { position: absolute; right: 8px; bottom: 44px; width: 104px; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 3px; transform-origin: bottom right; animation: yg26Menu var(--d) infinite; }
+        .yg26-mrow { height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 10px; color: #0f172a; }
+        .yg26-mrow-share { animation: yg26MenuRow var(--d) infinite; font-weight: 700; }
+        .yg26-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 222px; background: #F2F2F7; border-radius: 16px 16px 0 0; padding: 6px 8px; animation: yg26Sheet var(--d) infinite; }
+        .yg26-handle { width: 30px; height: 4px; border-radius: 4px; background: #C7C7CC; margin: 0 auto 6px; }
+        .yg26-prev { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px; }
+        .yg26-row { height: 30px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 10px; color: #0f172a; border-bottom: 1px solid #ECECF0; }
+        .yg26-row:first-child { border-radius: 10px 10px 0 0; } .yg26-row:last-child { border-radius: 0 0 10px 10px; border-bottom: 0; }
+        .yg26-row-add { animation: yg26Row var(--d) infinite; font-weight: 700; }
+        .yg26-add { position: absolute; inset: 0; background: #F2F2F7; animation: yg26Add var(--d) infinite; }
+        .yg26-nav { height: 40px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 10px 6px; font-size: 10px; }
+        .yg26-addbtn { color: #007AFF; font-weight: 800; padding: 2px 6px; border-radius: 6px; animation: yg26AddBtn var(--d) infinite; }
+        .yg26-toggle { width: 26px; height: 15px; border-radius: 999px; background: #34C759; position: relative; } .yg26-toggle::after { content: ''; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 999px; background: #fff; }
+        .yg26-home { position: absolute; inset: 0; background: linear-gradient(160deg, #fdba74, #a78bfa 55%, #60a5fa); padding: 34px 12px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; align-content: start; animation: yg26Home var(--d) infinite; }
+        .yg26-app { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 7px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+        .yg26-app i { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.55); display: block; }
+        .yg26-mine img { width: 30px; height: 30px; border-radius: 8px; display: block; animation: yg26Pop var(--d) infinite; box-shadow: 0 0 0 2px #fff; }
+        .yg26-mine span { font-weight: 800; animation: yg26Pop var(--d) infinite; }
+        .yg26-finger { position: absolute; width: 26px; height: 26px; border-radius: 999px; background: rgba(234,88,12,.35); border: 2px solid #EA580C; pointer-events: none; animation: yg26Finger var(--d) infinite; z-index: 5; }
+        .yg26-cap { border: 1px solid transparent; border-radius: 12px; padding: 7px 8px; }
+        .yg26-cap1 { animation: yg26Cap1 var(--d) infinite; } .yg26-cap2 { animation: yg26Cap2 var(--d) infinite; }
+        .yg26-cap3 { animation: yg26Cap3 var(--d) infinite; } .yg26-cap4 { animation: yg26Cap4 var(--d) infinite; }
+        @keyframes yg26Finger {
+            0%   { opacity: 0; left: 141px; top: 289px; transform: scale(1); }
+            5%   { opacity: 1; left: 141px; top: 289px; transform: scale(1); }
+            10%  { opacity: 1; left: 141px; top: 289px; transform: scale(.72); }
+            13%  { opacity: 1; left: 141px; top: 289px; transform: scale(1); }
+            16%  { opacity: 0; left: 141px; top: 289px; transform: scale(1); }
+            19%  { opacity: 0; left: 104px; top: 188px; transform: scale(1); }
+            22%  { opacity: 1; left: 104px; top: 188px; transform: scale(1); }
+            27%  { opacity: 1; left: 104px; top: 188px; transform: scale(.72); }
+            30%  { opacity: 1; left: 104px; top: 188px; transform: scale(1); }
+            32%  { opacity: 0; left: 104px; top: 188px; transform: scale(1); }
+            38%  { opacity: 0; left: 96px;  top: 243px; transform: scale(1); }
+            41%  { opacity: 1; left: 96px;  top: 243px; transform: scale(1); }
+            47%  { opacity: 1; left: 96px;  top: 243px; transform: scale(.72); }
+            50%  { opacity: 1; left: 96px;  top: 243px; transform: scale(1); }
+            54%  { opacity: 0; left: 96px;  top: 243px; transform: scale(1); }
+            63%  { opacity: 0; left: 135px; top: 15px;  transform: scale(1); }
+            66%  { opacity: 1; left: 135px; top: 15px;  transform: scale(1); }
+            71%  { opacity: 1; left: 135px; top: 15px;  transform: scale(.72); }
+            74%  { opacity: 1; left: 135px; top: 15px;  transform: scale(1); }
+            77%, 100% { opacity: 0; left: 135px; top: 15px; transform: scale(1); }
+        }
+        @keyframes yg26Dots { 0%, 8% { background: rgba(255,255,255,.92); } 10%, 14% { background: #FED7AA; } 16%, 100% { background: rgba(255,255,255,.92); } }
+        @keyframes yg26Menu { 0%, 13% { opacity: 0; transform: scale(.85); } 15%, 32% { opacity: 1; transform: scale(1); } 34%, 100% { opacity: 0; transform: scale(.85); } }
+        @keyframes yg26MenuRow { 0%, 26% { background: transparent; } 27%, 33% { background: #E5E5EA; } 34%, 100% { background: transparent; } }
+        @keyframes yg26Sheet { 0%, 33% { transform: translateY(105%); } 37%, 60% { transform: translateY(0); } 61%, 100% { transform: translateY(105%); } }
+        @keyframes yg26Row { 0%, 46% { background: #fff; } 47%, 60% { background: #D1D1D6; } 61%, 100% { background: #fff; } }
+        @keyframes yg26Add { 0%, 59% { transform: translateY(100%); opacity: 1; } 62%, 79% { transform: translateY(0); opacity: 1; } 81%, 100% { transform: translateY(0); opacity: 0; } }
+        @keyframes yg26AddBtn { 0%, 70% { background: transparent; } 71%, 75% { background: #DBEAFE; } 76%, 100% { background: transparent; } }
+        @keyframes yg26Home { 0%, 79% { opacity: 0; } 82%, 100% { opacity: 1; } }
+        @keyframes yg26Pop { 0%, 82% { transform: scale(0); opacity: 0; } 88% { transform: scale(1.18); opacity: 1; } 92%, 100% { transform: scale(1); opacity: 1; } }
+        @keyframes yg26Cap1 { 0%, 15% { opacity: 1; background: #FFF7ED; border-color: #FDBA74; } 16%, 100% { opacity: .45; background: transparent; border-color: transparent; } }
+        @keyframes yg26Cap2 { 0%, 15% { opacity: .45; background: transparent; border-color: transparent; } 16%, 34% { opacity: 1; background: #FFF7ED; border-color: #FDBA74; } 35%, 100% { opacity: .45; background: transparent; border-color: transparent; } }
+        @keyframes yg26Cap3 { 0%, 34% { opacity: .45; background: transparent; border-color: transparent; } 35%, 60% { opacity: 1; background: #FFF7ED; border-color: #FDBA74; } 61%, 100% { opacity: .45; background: transparent; border-color: transparent; } }
+        @keyframes yg26Cap4 { 0%, 60% { opacity: .45; background: transparent; border-color: transparent; } 61%, 100% { opacity: 1; background: #FFF7ED; border-color: #FDBA74; } }
+        @media (prefers-reduced-motion: reduce) {
+            .yg26 * { animation: none !important; }
+            .yg26-cap { opacity: 1 !important; }
+            .yg26-menu, .yg26-sheet, .yg26-add, .yg26-home, .yg26-finger { display: none; }
+        }
         .guide-slide { animation: guideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes guideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
         /* ---- [v6.8.0] 스포트라이트 오버레이 투어 ---- */
@@ -704,6 +779,9 @@
         // ============================================================================
         // ============================================================================
         // ============================================================================
+        // [v6.50.0-beta2] 아이폰 설치 안내를 움직이는 그림(CSS 애니메이션)으로 — IosInstallAnimation
+        //   iOS 26 사파리 흐름: [⋯] → [공유] → '홈 화면에 추가' → '추가' → 홈 화면 아이콘, 오른쪽 단계 글씨가 같은 박자로 강조(14초 반복)
+        //   JavaScript 추가 없음(CSS keyframes 만 사용), '동작 줄이기' 설정 기기에서는 정지 화면
         // [v6.50.0-beta1] 앱 설치(PWA) 지원 (v6.49.0-stable 기반)
         //   · <head> : manifest.webmanifest · theme-color · 아이콘 · 아이폰 홈 화면 설정 · beforeinstallprompt 선수신 · sw.js 등록
         //   · InstallAppBanner : 기기별 설치 안내 카드(안드로이드·PC 버튼 설치 / 아이폰 그림 안내 / 카카오톡 등 → 외부 브라우저 열기),
@@ -735,7 +813,7 @@
         //   · 무변경: 저장 구조, 차감 계산(calcLeaveHours), 사용시간 합계(sumUsedHours),
         //           근무시간 변경 이력, 이미 발송된 통보서(발송 당시 스냅샷 그대로)
         // ============================================================================
-        const SYSTEM_VERSION = "6.50.0-beta1";
+        const SYSTEM_VERSION = "6.50.0-beta2";
         // [v6.13.0] 직원 휴가 신청이 시간(Hour) 단위로 전면 개편되어, 이전에 본 사람도 새 안내를 다시 볼 수 있도록 키를 v2로 올립니다.
         const GUIDE_KEY = "ygnurim_guide_seen_v2";
         const TOUR_KEY = "ygnurim_tour_seen_v2";
@@ -760,9 +838,14 @@
             // ════════════════════════════════════════════════════════════════
             // ▼ v6.50.0-beta1 : 앱 설치(PWA) 지원
             // ════════════════════════════════════════════════════════════════
+            { version: "6.50.0-beta2", date: "2026-11-30", details: [
+                "🎬 [아이폰 설치 안내 애니메이션] 아이폰에서 [설치 방법 보기]를 누르면 휴대폰 그림 속에서 손가락 표시가 [⋯] → [공유] → '홈 화면에 추가' → '추가' 순서로 직접 눌러 보이고, 마지막에 홈 화면에 '양지누림 연차' 아이콘이 생기는 장면까지 반복해서 보여줍니다. 오른쪽 단계 설명도 그림과 같은 박자로 하나씩 강조됩니다 (최신 iOS 26 사파리 화면 기준, 예전 아이폰용 안내 한 줄 포함)"
+            ], staffDetails: [
+                "🎬 아이폰 '설치 방법 보기'가 움직이는 그림으로 바뀌어, 따라 누르기만 하면 됩니다"
+            ] },
             { version: "6.50.0-beta1", date: "2026-11-30", details: [
                 "📲 [앱으로 설치] 이제 연차 관리 시스템을 휴대폰·PC에 앱처럼 설치할 수 있습니다. 홈 화면(바탕화면)에 '양지누림 연차' 아이콘이 생기고, 주소창 없이 전체 화면으로 열립니다. 앱 이름은 '양지누림 연차관리', 아이콘은 기관 로고의 별 심볼입니다",
-                "👆 [기기별 설치 안내] 화면 아래 안내 카드가 기기에 맞는 방법을 보여줍니다 — 안드로이드·PC(크롬·엣지·삼성 인터넷)는 [앱으로 설치하기] 버튼 한 번, 아이폰은 [설치 방법 보기] 그림 안내(공유 → 홈 화면에 추가), 카카오톡 안에서 열었으면 [크롬/사파리로 열기]. 앱으로 열었거나 [다음에]를 누르면(7일) 뜨지 않습니다",
+                "👆 [기기별 설치 안내] 화면 아래 안내 카드가 기기에 맞는 방법을 보여줍니다 — 안드로이드·PC(크롬·엣지·삼성 인터넷)는 [앱으로 설치하기] 버튼 한 번, 아이폰은 [설치 방법 보기] 움직이는 그림 안내(⋯ → 공유 → 홈 화면에 추가 → 추가, 최신 iOS 26 사파리 화면 기준), 카카오톡 안에서 열었으면 [크롬/사파리로 열기]. 앱으로 열었거나 [다음에]를 누르면(7일) 뜨지 않습니다",
                 "🔄 [업데이트 방식 동일] 설치한 앱도 지금처럼 GitHub에 새 버전을 올리면 자동으로 '새로고침' 안내가 뜹니다. 화면은 항상 최신본을 먼저 받아옵니다",
                 "📁 [배포 파일 추가] index.html 과 같은 위치에 manifest.webmanifest · sw.js · icons 폴더(5장)를 함께 올려야 설치 기능이 동작합니다",
                 "🛡️ [무변경] 연차 계산·저장 구조·관리자/직원 화면 기능은 v6.49.0 과 같습니다"
@@ -12878,6 +12961,66 @@
             if (env.isAndroid) { window.location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return true; }
             return false;
         };
+        // [v6.50.0-beta1] 아이폰(iOS 26 사파리) '홈 화면에 추가' 움직이는 안내 — CSS 애니메이션만 사용(14초 반복)
+        //   화면: 사파리 → [⋯] → [공유] → '홈 화면에 추가' → '추가' → 홈 화면에 아이콘 생성
+        //   오른쪽 단계 설명이 그림과 같은 박자로 하나씩 강조됩니다. (움직임 줄이기 설정 기기에서는 정지 화면)
+        const IosInstallAnimation = () => (
+            <div className="yg26 flex gap-3 items-start">
+                <div className="yg26-phone" aria-hidden="true">
+                    <div className="yg26-screen">
+                        <div className="yg26-page">
+                            <div className="yg26-card">
+                                <img src="icons/icon-192.png" alt="" style={{ width: 30, height: 30, margin: '0 auto', borderRadius: 8 }} />
+                                <div style={{ fontSize: 9, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>연차 관리 시스템</div>
+                                <div className="yg26-input"></div><div className="yg26-input"></div><div className="yg26-btn"></div>
+                            </div>
+                        </div>
+                        <div className="yg26-bar">
+                            <div className="yg26-round">‹</div>
+                            <div className="yg26-addr">🔒 github.io</div>
+                            <div className="yg26-round yg26-dots">⋯</div>
+                        </div>
+                        <div className="yg26-menu">
+                            <div className="yg26-mrow yg26-mrow-share"><span>공유</span><span>⬆︎</span></div>
+                            <div className="yg26-mrow"><span>책갈피 추가</span><span>📖</span></div>
+                            <div className="yg26-mrow"><span>탭 보기</span><span>⧉</span></div>
+                        </div>
+                        <div className="yg26-sheet">
+                            <div className="yg26-handle"></div>
+                            <div className="yg26-prev">
+                                <img src="icons/icon-192.png" alt="" style={{ width: 24, height: 24, borderRadius: 6 }} />
+                                <div style={{ fontSize: 8.5, color: '#0f172a', fontWeight: 700, lineHeight: 1.3 }}>양지누림 연차관리<div style={{ fontWeight: 400, color: '#64748b' }}>github.io</div></div>
+                            </div>
+                            <div style={{ marginTop: 8 }}>
+                                <div className="yg26-row"><span>복사</span><span>⧉</span></div>
+                                <div className="yg26-row"><span>즐겨찾기에 추가</span><span>☆</span></div>
+                                <div className="yg26-row yg26-row-add"><span>홈 화면에 추가</span><span>⊞</span></div>
+                                <div className="yg26-row"><span>읽기 목록에 추가</span><span>◎</span></div>
+                            </div>
+                        </div>
+                        <div className="yg26-add">
+                            <div className="yg26-nav"><span style={{ color: '#007AFF' }}>취소</span><b style={{ color: '#0f172a' }}>홈 화면에 추가</b><span className="yg26-addbtn">추가</span></div>
+                            <div style={{ margin: '8px 8px 0', background: '#fff', borderRadius: 10, padding: 8, display: 'flex', gap: 8, alignItems: 'center' }}>
+                                <img src="icons/icon-192.png" alt="" style={{ width: 34, height: 34, borderRadius: 8, border: '1px solid #eee' }} />
+                                <div style={{ fontSize: 9, color: '#0f172a', fontWeight: 700 }}>양지누림 연차<div style={{ fontWeight: 400, color: '#94a3b8', fontSize: 7.5 }}>eesk98517-dot.github.io</div></div>
+                            </div>
+                            <div style={{ margin: '8px 8px 0', background: '#fff', borderRadius: 10, padding: '7px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 9, color: '#0f172a' }}>웹 앱으로 열기<span className="yg26-toggle"></span></div>
+                        </div>
+                        <div className="yg26-home">
+                            {['메시지', '전화', '사진', '카메라', '설정', '메일'].map(n => <div key={n} className="yg26-app"><i></i><span>{n}</span></div>)}
+                            <div className="yg26-app yg26-mine"><img src="icons/icon-192.png" alt="" /><span>양지누림 연차</span></div>
+                        </div>
+                        <div className="yg26-finger"></div>
+                    </div>
+                </div>
+                <ol className="flex-1 space-y-1.5 text-left">
+                    <li className="yg26-cap yg26-cap1"><p className="text-xs font-black text-slate-800">① 오른쪽 아래 [⋯]</p><p className="text-[10.5px] text-slate-500 leading-snug mt-0.5">주소창 오른쪽의 점 3개 버튼</p></li>
+                    <li className="yg26-cap yg26-cap2"><p className="text-xs font-black text-slate-800">② [공유] 누르기</p><p className="text-[10.5px] text-slate-500 leading-snug mt-0.5">나온 메뉴 맨 위</p></li>
+                    <li className="yg26-cap yg26-cap3"><p className="text-xs font-black text-slate-800">③ '홈 화면에 추가'</p><p className="text-[10.5px] text-slate-500 leading-snug mt-0.5">안 보이면 목록을 위로 밀어 올리세요</p></li>
+                    <li className="yg26-cap yg26-cap4"><p className="text-xs font-black text-slate-800">④ 오른쪽 위 '추가'</p><p className="text-[10.5px] text-slate-500 leading-snug mt-0.5">홈 화면에 '양지누림 연차' 아이콘이 생깁니다</p></li>
+                </ol>
+            </div>
+        );
         const InstallGuideModal = ({ env, onClose }) => {
             const steps = env.isIOS ? [
                 { t: '공유 버튼 누르기', d: '사파리 화면 아래(아이패드는 위)의 공유 버튼 [⬆︎] 을 누릅니다. 버튼이 안 보이면 주소창 옆 [⋯] 를 누른 뒤 [공유] 를 고르세요.' },
@@ -12890,12 +13033,18 @@
             ];
             return (
                 <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[9998] animate-fade-in p-4 backdrop-blur-sm" onClick={onClose}>
-                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 relative" onClick={(e) => e.stopPropagation()}>
+                    <div className={`bg-white rounded-3xl shadow-2xl w-full ${env.isIOS ? 'max-w-md' : 'max-w-sm'} p-5 relative max-h-[94vh] overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
                         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><Icons.X /></button>
                         <div className="flex items-center gap-3 mb-4">
                             <img src="icons/icon-192.png" alt="" className="w-12 h-12 rounded-xl border border-slate-100" />
-                            <div><p className="font-black text-slate-800">앱으로 설치하는 방법</p><p className="text-xs font-bold text-slate-400">{env.isIOS ? '아이폰·아이패드 (사파리)' : '안드로이드 (크롬·삼성 인터넷)'}</p></div>
+                            <div><p className="font-black text-slate-800">앱으로 설치하는 방법</p><p className="text-xs font-bold text-slate-400">{env.isIOS ? '아이폰·아이패드 (사파리) · 그림을 따라 해 보세요' : '안드로이드 (크롬·삼성 인터넷)'}</p></div>
                         </div>
+                        {env.isIOS ? (
+                            <>
+                                <IosInstallAnimation />
+                                <p className="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mt-3 leading-relaxed">※ 화면 아래에 공유 버튼 [⬆︎] 이 바로 보이는 아이폰(예전 버전)은 ①②를 건너뛰고 공유 버튼부터 누르세요.</p>
+                            </>
+                        ) : (
                         <ol className="space-y-3">
                             {steps.map((s, i) => (
                                 <li key={i} className="flex gap-3">
@@ -12904,6 +13053,7 @@
                                 </li>
                             ))}
                         </ol>
+                        )}
                         <button type="button" onClick={onClose} className="w-full mt-5 bg-slate-800 text-white py-3 rounded-xl text-sm font-bold hover:bg-slate-700">확인</button>
                     </div>
                 </div>
@@ -12956,7 +13106,7 @@
             };
             const texts = {
                 prompt: { title: '앱으로 설치하면 더 편해요', desc: '홈 화면 아이콘으로 바로 접속할 수 있습니다.', btn: '📲 앱으로 설치하기', onClick: handleInstall },
-                ios: { title: '홈 화면에 추가해 앱처럼 쓰세요', desc: '아이폰은 사파리의 공유 버튼으로 설치합니다.', btn: '설치 방법 보기', onClick: () => setShowGuide(true) },
+                ios: { title: '홈 화면에 추가해 앱처럼 쓰세요', desc: '움직이는 그림을 따라 누르면 설치됩니다.', btn: '설치 방법 보기', onClick: () => setShowGuide(true) },
                 android: { title: '홈 화면에 추가해 앱처럼 쓰세요', desc: '브라우저 메뉴에서 바로 설치할 수 있습니다.', btn: '설치 방법 보기', onClick: () => setShowGuide(true) },
                 inapp: env.isKakao || env.isAndroid
                     ? { title: env.isKakao ? '카카오톡 안에서는 설치가 안 돼요' : '이 화면에서는 설치가 안 돼요', desc: env.isIOS ? '버튼을 누르면 사파리로 열립니다. 거기서 설치하세요.' : '버튼을 누르면 크롬으로 열립니다. 거기서 설치하세요.', btn: env.isIOS ? '사파리로 열기' : '크롬으로 열기', onClick: () => openInExternalBrowser(env) }
