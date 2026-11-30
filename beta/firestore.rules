@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// =====================================================================
+//  양지누림 연차관리 — Firestore 보안 규칙 (v6.50.0-beta1 과 함께 적용)
+//  · 관리자 판정: users/{로그인 이메일} 문서의 role 이 'admin' 인지 '서버에서' 확인합니다.
+//    (지금까지는 화면 코드만 확인해서, 직원 계정으로도 다른 직원 문서를 읽고 쓸 수 있었습니다)
+//  · 직원: 자기 문서(users/본인이메일)만 읽고 고칠 수 있습니다.
+//          단, 관리자만 바꿀 수 있는 항목(이름·입사일·근무시간·차감 기록·통보 기록 등)은 고칠 수 없습니다.
+//  · 감사 로그(audit_logs): 누구나(로그인한 사람) 새로 '추가'만 가능, 읽기는 관리자만, 수정·삭제는 아무도 불가.
+//  · 그 밖의 컬렉션은 모두 막습니다.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(myEmail()))
+        && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'admin';
+    }
+    function isSelf(userId) {
+      return signedIn() && myEmail() == userId.lower();
+    }
+    // 직원이 스스로는 바꿀 수 없는 항목 (관리자 화면에서만 변경)
+    function adminOnlyFields() {
+      return ['role', 'status', 'name', 'birth', 'phone', 'joinDate', 'resignDate',
+              'workHours', 'workHoursHistory', 'workHoursBase', 'workHoursLog',
+              'leaveDeductions', 'sentNotices', 'employeeId', 'authStatus', 'offDays'];
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin() || isSelf(userId);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isSelf(userId)
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(adminOnlyFields()));
+    }
+
+    match /audit_logs/{logId} {
+      allow create: if signedIn();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

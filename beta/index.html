@@ -2,8 +2,35 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>양지누림 연차 관리 시스템 (v6.49.0-beta1)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>양지누림 연차 관리 시스템 (v6.50.0-beta1)</title>
+    <!-- [v6.50.0-beta1] 앱 설치(PWA) — manifest.webmanifest · sw.js · icons 폴더가 index.html 과 같은 위치에 있어야 합니다 -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#EA580C">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="양지누림 연차">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script>
+        // [v6.50.0-beta1] 브라우저의 '설치 가능' 신호를 화면이 뜨기 전에 미리 받아 둡니다(설치 버튼에서 사용).
+        window.__ygInstall = { prompt: null, installed: false };
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__ygInstall.prompt = e;
+            window.dispatchEvent(new Event('yg-install-ready'));
+        });
+        window.addEventListener('appinstalled', function () {
+            window.__ygInstall.prompt = null;
+            window.__ygInstall.installed = true;
+            window.dispatchEvent(new Event('yg-installed'));
+        });
+        // 서비스 워커 등록 (https 또는 내 PC 테스트 주소에서만)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+        }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
@@ -676,6 +703,15 @@
         // ============================================================================
         // ============================================================================
         // ============================================================================
+        // ============================================================================
+        // [v6.50.0-beta1] 앱 설치(PWA) 지원 (v6.49.0-stable 기반)
+        //   · <head> : manifest.webmanifest · theme-color · 아이콘 · 아이폰 홈 화면 설정 · beforeinstallprompt 선수신 · sw.js 등록
+        //   · InstallAppBanner : 기기별 설치 안내 카드(안드로이드·PC 버튼 설치 / 아이폰 그림 안내 / 카카오톡 등 → 외부 브라우저 열기),
+        //                        앱으로 연 화면·[다음에] 7일 동안은 숨김. root.render 에서 App 옆에 함께 렌더
+        //   · 새 파일 3종(index.html 과 같은 위치): manifest.webmanifest, sw.js, icons/ (5장)
+        //   · 무변경: 연차 계산·저장 구조·화면 기능 전부, 버전 자동 확인(sw.js 는 페이지 열기·아이콘만 처리)
+        // ============================================================================
+        // ▣ v6.49.0-stable : 정식 릴리즈 (beta1 승격, 코드 로직 무변경 — 버전 표기·업데이트 내역만 정리)
         // [v6.49.0-beta1] 이전 대상기간 초과 사용분 검토·차감 (v6.48.1-stable 기반)
         //   · getPrevPeriodOverInfo : 재직자의 직전 대상기간 발생시간 vs 사용시간 비교, 초과분·제안 차감 일수 산출
         //   · PrevOverReviewModal   : [연차 관리] 탭 [📉 이전 기간 초과 검토] — 사용 내역 확인 → 차감 확정(0.5일 단위)
@@ -699,7 +735,7 @@
         //   · 무변경: 저장 구조, 차감 계산(calcLeaveHours), 사용시간 합계(sumUsedHours),
         //           근무시간 변경 이력, 이미 발송된 통보서(발송 당시 스냅샷 그대로)
         // ============================================================================
-        const SYSTEM_VERSION = "6.49.0-beta1";
+        const SYSTEM_VERSION = "6.50.0-beta1";
         // [v6.13.0] 직원 휴가 신청이 시간(Hour) 단위로 전면 개편되어, 이전에 본 사람도 새 안내를 다시 볼 수 있도록 키를 v2로 올립니다.
         const GUIDE_KEY = "ygnurim_guide_seen_v2";
         const TOUR_KEY = "ygnurim_tour_seen_v2";
@@ -721,7 +757,24 @@
             // ▼ v6.48.1-stable : 정식 릴리즈 (beta1 근무시간 변경 연차 계산 + beta2 베타 주소 업데이트 알림 통합)
             //   코드 로직 무변경. 내부 [v6.48.1-beta1]·[v6.48.1-beta2] 주석 마커는 이력으로 유지.
             // ════════════════════════════════════════════════════════════════
-            { version: "6.49.0-beta1", date: "2026-11-25", details: [
+            // ════════════════════════════════════════════════════════════════
+            // ▼ v6.50.0-beta1 : 앱 설치(PWA) 지원
+            // ════════════════════════════════════════════════════════════════
+            { version: "6.50.0-beta1", date: "2026-11-30", details: [
+                "📲 [앱으로 설치] 이제 연차 관리 시스템을 휴대폰·PC에 앱처럼 설치할 수 있습니다. 홈 화면(바탕화면)에 '양지누림 연차' 아이콘이 생기고, 주소창 없이 전체 화면으로 열립니다. 앱 이름은 '양지누림 연차관리', 아이콘은 기관 로고의 별 심볼입니다",
+                "👆 [기기별 설치 안내] 화면 아래 안내 카드가 기기에 맞는 방법을 보여줍니다 — 안드로이드·PC(크롬·엣지·삼성 인터넷)는 [앱으로 설치하기] 버튼 한 번, 아이폰은 [설치 방법 보기] 그림 안내(공유 → 홈 화면에 추가), 카카오톡 안에서 열었으면 [크롬/사파리로 열기]. 앱으로 열었거나 [다음에]를 누르면(7일) 뜨지 않습니다",
+                "🔄 [업데이트 방식 동일] 설치한 앱도 지금처럼 GitHub에 새 버전을 올리면 자동으로 '새로고침' 안내가 뜹니다. 화면은 항상 최신본을 먼저 받아옵니다",
+                "📁 [배포 파일 추가] index.html 과 같은 위치에 manifest.webmanifest · sw.js · icons 폴더(5장)를 함께 올려야 설치 기능이 동작합니다",
+                "🛡️ [무변경] 연차 계산·저장 구조·관리자/직원 화면 기능은 v6.49.0 과 같습니다"
+            ], staffDetails: [
+                "📲 연차 관리 시스템을 휴대폰에 앱처럼 설치할 수 있습니다. 화면 아래 안내 카드의 버튼(아이폰은 '설치 방법 보기')을 눌러 주세요",
+                "🏠 설치하면 홈 화면의 '양지누림 연차' 아이콘으로 바로 접속할 수 있습니다"
+            ] },
+            // ════════════════════════════════════════════════════════════════
+            // ▼ v6.49.0-stable : 정식 릴리즈 (beta1 이전 기간 초과 사용분 검토·차감 승격)
+            //   코드 로직 무변경. 내부 [v6.49.0-beta1] 주석 마커는 이력으로 유지.
+            // ════════════════════════════════════════════════════════════════
+            { version: "6.49.0-stable", date: "2026-11-25", details: [
                 "📉 [이전 기간 초과 사용 검토·차감] [연차 관리] 탭에 [이전 기간 초과 검토] 버튼이 생겼습니다. 직전 대상기간에 발생 연차보다 많이 사용한 재직자를 모아, 직전 기간 발생·사용·초과 시간과 사용 내역을 보여줍니다",
                 "✍️ [관리자 결정] 초과 시간 ÷ 하루 근무시간을 0.5일 단위로 올린 '제안 차감 일수'가 미리 채워지며, 관리자가 0.5일 단위로 고쳐 [차감 확정]하거나 [차감 안 함]으로 검토를 마칠 수 있습니다. 잘못 처리했으면 [결정 취소]로 되돌립니다. 검토 목록은 엑셀로 저장할 수 있습니다",
                 "🧮 [반영] 확정한 일수만큼 '지금 대상기간'의 총 발생 일수가 줄어, 연차 관리·직원 명부·연차 촉진(통보서·싸인오케이 엑셀)·직원 화면에 같은 값이 쓰입니다. 연차 관리 표의 총 연차 칸에 '초과분 −N일' 배지가 붙습니다",
@@ -12799,6 +12852,133 @@
                 </div>
             );
         };
+        // ============================================================================
+        // [v6.50.0-beta1 신규] 앱 설치 안내 (InstallAppBanner) — 화면 아래쪽에 뜨는 작은 안내 카드
+        //   · 이미 앱으로 열었으면(standalone) 표시하지 않습니다.
+        //   · 안드로이드·PC(크롬/엣지/삼성 인터넷): [앱으로 설치하기] 버튼 → 브라우저 확인창 '설치' 한 번
+        //   · 아이폰·아이패드: 버튼으로 바로 설치하는 기능을 애플이 막아 두어 [설치 방법 보기] 그림 안내
+        //   · 카카오톡 등 앱 안의 미니 브라우저: 설치가 안 되므로 [크롬/사파리로 열기]
+        //   · [다음에] 를 누르면 7일 동안 다시 뜨지 않습니다(이 기기·이 브라우저 기준).
+        // ============================================================================
+        const INSTALL_DISMISS_KEY = 'ygnurim_install_dismiss_until';
+        const INSTALL_DISMISS_DAYS = 7;
+        const getInstallEnv = () => {
+            const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+            let standalone = false;
+            try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) {}
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+            const isAndroid = /Android/i.test(ua);
+            const isKakao = /KAKAOTALK/i.test(ua);
+            const isInApp = isKakao || /NAVER\(inapp|; wv\)|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua);
+            return { standalone, isIOS, isAndroid, isKakao, isInApp, isMobile: isIOS || isAndroid };
+        };
+        const openInExternalBrowser = (env) => {
+            const here = window.location.href;
+            if (env.isKakao) { window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return true; }
+            if (env.isAndroid) { window.location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return true; }
+            return false;
+        };
+        const InstallGuideModal = ({ env, onClose }) => {
+            const steps = env.isIOS ? [
+                { t: '공유 버튼 누르기', d: '사파리 화면 아래(아이패드는 위)의 공유 버튼 [⬆︎] 을 누릅니다. 버튼이 안 보이면 주소창 옆 [⋯] 를 누른 뒤 [공유] 를 고르세요.' },
+                { t: "'홈 화면에 추가' 누르기", d: "나온 목록을 위로 밀어 올리면 '홈 화면에 추가' 가 있습니다." },
+                { t: "오른쪽 위 '추가' 누르기", d: "홈 화면에 생긴 '양지누림 연차' 아이콘으로 다음부터 바로 접속하세요." }
+            ] : [
+                { t: '오른쪽 위 메뉴 [⋮] 누르기', d: '크롬(또는 삼성 인터넷) 화면 오른쪽 위(삼성 인터넷은 아래)의 메뉴를 누릅니다.' },
+                { t: "'앱 설치' 또는 '홈 화면에 추가' 누르기", d: '브라우저마다 이름이 조금 다릅니다.' },
+                { t: "'설치' 누르기", d: "홈 화면에 생긴 '양지누림 연차' 아이콘으로 다음부터 바로 접속하세요." }
+            ];
+            return (
+                <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[9998] animate-fade-in p-4 backdrop-blur-sm" onClick={onClose}>
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 relative" onClick={(e) => e.stopPropagation()}>
+                        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><Icons.X /></button>
+                        <div className="flex items-center gap-3 mb-4">
+                            <img src="icons/icon-192.png" alt="" className="w-12 h-12 rounded-xl border border-slate-100" />
+                            <div><p className="font-black text-slate-800">앱으로 설치하는 방법</p><p className="text-xs font-bold text-slate-400">{env.isIOS ? '아이폰·아이패드 (사파리)' : '안드로이드 (크롬·삼성 인터넷)'}</p></div>
+                        </div>
+                        <ol className="space-y-3">
+                            {steps.map((s, i) => (
+                                <li key={i} className="flex gap-3">
+                                    <span className="w-7 h-7 shrink-0 rounded-full bg-orange-500 text-white font-black text-sm flex items-center justify-center">{i + 1}</span>
+                                    <div><p className="font-bold text-slate-800 text-sm">{s.t}</p><p className="text-xs text-slate-500 leading-relaxed mt-0.5">{s.d}</p></div>
+                                </li>
+                            ))}
+                        </ol>
+                        <button type="button" onClick={onClose} className="w-full mt-5 bg-slate-800 text-white py-3 rounded-xl text-sm font-bold hover:bg-slate-700">확인</button>
+                    </div>
+                </div>
+            );
+        };
+        const InstallAppBanner = () => {
+            const [env] = useState(() => getInstallEnv());
+            const [canPrompt, setCanPrompt] = useState(() => !!(window.__ygInstall && window.__ygInstall.prompt));
+            const [installed, setInstalled] = useState(() => !!(window.__ygInstall && window.__ygInstall.installed));
+            const [showGuide, setShowGuide] = useState(false);
+            const [dismissed, setDismissed] = useState(() => {
+                try { return Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0) > Date.now(); } catch (e) { return false; }
+            });
+            useEffect(() => {
+                const onReady = () => setCanPrompt(true);
+                const onInstalled = () => { setInstalled(true); setCanPrompt(false); };
+                window.addEventListener('yg-install-ready', onReady);
+                window.addEventListener('yg-installed', onInstalled);
+                return () => { window.removeEventListener('yg-install-ready', onReady); window.removeEventListener('yg-installed', onInstalled); };
+            }, []);
+            if (env.standalone || dismissed) return null;
+            if (installed) {
+                return (
+                    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] bg-emerald-600 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-lg animate-fade-in" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+                        ✅ 설치되었습니다. 홈 화면의 '양지누림 연차' 아이콘으로 접속하세요.
+                    </div>
+                );
+            }
+            // 무엇을 보여줄지 결정
+            let mode = '';
+            if (env.isInApp) mode = 'inapp';
+            else if (canPrompt) mode = 'prompt';
+            else if (env.isIOS) mode = 'ios';
+            else if (env.isAndroid) mode = 'android';
+            if (!mode) return null;   // PC에서 설치 신호가 없으면(이미 설치·미지원) 조용히 숨김
+            const dismiss = () => {
+                try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now() + INSTALL_DISMISS_DAYS * 86400000)); } catch (e) {}
+                setDismissed(true);
+            };
+            const handleInstall = async () => {
+                const ev = window.__ygInstall && window.__ygInstall.prompt;
+                if (!ev) { setShowGuide(true); return; }
+                try {
+                    ev.prompt();
+                    const choice = await ev.userChoice;
+                    window.__ygInstall.prompt = null;
+                    setCanPrompt(false);
+                    if (choice && choice.outcome === 'accepted') setInstalled(true);
+                } catch (e) { setShowGuide(true); }
+            };
+            const texts = {
+                prompt: { title: '앱으로 설치하면 더 편해요', desc: '홈 화면 아이콘으로 바로 접속할 수 있습니다.', btn: '📲 앱으로 설치하기', onClick: handleInstall },
+                ios: { title: '홈 화면에 추가해 앱처럼 쓰세요', desc: '아이폰은 사파리의 공유 버튼으로 설치합니다.', btn: '설치 방법 보기', onClick: () => setShowGuide(true) },
+                android: { title: '홈 화면에 추가해 앱처럼 쓰세요', desc: '브라우저 메뉴에서 바로 설치할 수 있습니다.', btn: '설치 방법 보기', onClick: () => setShowGuide(true) },
+                inapp: env.isKakao || env.isAndroid
+                    ? { title: env.isKakao ? '카카오톡 안에서는 설치가 안 돼요' : '이 화면에서는 설치가 안 돼요', desc: env.isIOS ? '버튼을 누르면 사파리로 열립니다. 거기서 설치하세요.' : '버튼을 누르면 크롬으로 열립니다. 거기서 설치하세요.', btn: env.isIOS ? '사파리로 열기' : '크롬으로 열기', onClick: () => openInExternalBrowser(env) }
+                    : { title: '이 화면에서는 설치가 안 돼요', desc: "오른쪽 아래(또는 위) [⋯] 메뉴에서 'Safari로 열기'를 누른 뒤 설치하세요.", btn: '', onClick: null }
+            }[mode];
+            return (
+                <>
+                    {showGuide && <InstallGuideModal env={env} onClose={() => setShowGuide(false)} />}
+                    <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] z-[90] bg-white border border-orange-200 rounded-2xl shadow-xl p-3 flex items-center gap-3 animate-fade-in" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} role="region" aria-label="앱 설치 안내">
+                        <img src="icons/icon-192.png" alt="" className="w-11 h-11 rounded-xl border border-slate-100 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-black text-slate-800 leading-snug">{texts.title}</p>
+                            <p className="text-[11px] font-bold text-slate-500 leading-snug mt-0.5">{texts.desc}</p>
+                        </div>
+                        <div className="flex flex-col gap-1 shrink-0">
+                            {texts.btn && <button type="button" onClick={texts.onClick} className="bg-orange-500 text-white text-xs font-black px-3 py-2 rounded-xl hover:bg-orange-600 whitespace-nowrap">{texts.btn}</button>}
+                            <button type="button" onClick={dismiss} className="text-[11px] font-bold text-slate-400 hover:text-slate-600 py-0.5">다음에</button>
+                        </div>
+                    </div>
+                </>
+            );
+        };
         const App = () => {
             const [user, setUser] = useState(null);
             const [activeTab, setActiveTab] = useState('dashboard');
@@ -13156,7 +13336,7 @@
             );
         };
         const root = createRoot(document.getElementById('root'));
-        root.render(<ErrorBoundary><App /></ErrorBoundary>);
+        root.render(<ErrorBoundary><App /><InstallAppBanner /></ErrorBoundary>);   // [v6.50.0-beta1] 앱 설치 안내
 
     </script>
 </body>
